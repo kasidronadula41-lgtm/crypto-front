@@ -1,11 +1,10 @@
-
 import { useContext, useState } from "react";
 import "./Home.css";
 import { CoinContext } from "../../Context/CoinContext";
 import { Link } from "react-router-dom";
 
 const Home = () => {
-  const { allCoin, currency } = useContext(CoinContext);
+  const { allCoin, currency, loading, error } = useContext(CoinContext);
   const [displayCoin, setDisplayCoin] = useState(null);
   const [input, setInput] = useState("");
 
@@ -68,36 +67,50 @@ const Home = () => {
           <p className="market-cap">Market Cap</p>
         </div>
 
-        {coinsToDisplay.slice(0, 10).map((item) => (
-          <Link
-            to={`/coin/${item.id}`}
-            className="table-layout"
-            key={item.id}
-          >
-            <p>{item.market_cap_rank}</p>
+        {loading && (
+          <p style={{ textAlign: "center", padding: "20px" }}>
+            Loading market data...
+          </p>
+        )}
 
-            <div>
-              <img src={item.image} alt="" />
-              <p>{item.name + " - " + item.symbol}</p>
-            </div>
+        {error && (
+          <p style={{ textAlign: "center", padding: "20px", color: "#ff4646" }}>
+            {error}
+          </p>
+        )}
 
-            <p>
-              {currency.symbol} {item.current_price.toLocaleString()}
-            </p>
-
-            <p
-              className={
-                item.price_change_percentage_24h > 0 ? "green" : "red"
-              }
+        {!loading &&
+          !error &&
+          coinsToDisplay.slice(0, 10).map((item) => (
+            <Link
+              to={`/coin/${item.id}`}
+              className="table-layout"
+              key={item.id}
             >
-              {Math.floor(item.price_change_percentage_24h * 100) / 100}
-            </p>
+              <p>{item.market_cap_rank}</p>
 
-            <p className="market-cap">
-              {currency.symbol} {item.market_cap.toLocaleString()}
-            </p>
-          </Link>
-        ))}
+              <div>
+                <img src={item.image} alt="" />
+                <p>{item.name + " - " + item.symbol}</p>
+              </div>
+
+              <p>
+                {currency.symbol} {item.current_price?.toLocaleString()}
+              </p>
+
+              <p
+                className={
+                  item.price_change_percentage_24h > 0 ? "green" : "red"
+                }
+              >
+                {Math.floor(item.price_change_percentage_24h * 100) / 100}
+              </p>
+
+              <p className="market-cap">
+                {currency.symbol} {item.market_cap?.toLocaleString()}
+              </p>
+            </Link>
+          ))}
       </div>
     </div>
   );

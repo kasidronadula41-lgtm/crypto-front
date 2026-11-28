@@ -1,9 +1,12 @@
-
 import { useContext, useEffect, useState } from "react";
 import "./Coin.css";
 import { useParams } from "react-router-dom";
 import { CoinContext } from "../../Context/CoinContext";
 import LineChart from "../../Components/LineChart/LineChart";
+
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  "https://crypto-back-production-5fb2caf0.up.railway.app";
 
 const Coin = () => {
   const { coinId } = useParams();
@@ -14,9 +17,8 @@ const Coin = () => {
   useEffect(() => {
     const fetchCoinData = async () => {
       try {
-        const res = await fetch(
-          `http://localhost:8080/api/coins/${coinId}`
-        );
+        const res = await fetch(`${API_BASE_URL}/api/coins/${coinId}`);
+        if (!res.ok) throw new Error(`Failed to fetch coin: ${res.status}`);
 
         const data = await res.json();
         setCoinData(data);
@@ -28,8 +30,9 @@ const Coin = () => {
     const fetchHistoricalData = async () => {
       try {
         const res = await fetch(
-          `http://localhost:8080/api/coins/${coinId}/history?currency=${currency.name}`
+          `${API_BASE_URL}/api/coins/${coinId}/history?currency=${currency.name}`
         );
+        if (!res.ok) throw new Error(`Failed to fetch history: ${res.status}`);
 
         const data = await res.json();
         setHistoricalData(data);

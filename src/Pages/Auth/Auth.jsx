@@ -1,6 +1,10 @@
-import React, { useState, useContext } from "react";
+import { useState, useContext } from "react";
 import { AuthContext } from "../../Context/AuthContext";
 import { useNavigate } from "react-router-dom";
+
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  "https://crypto-back-production-5fb2caf0.up.railway.app";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -17,11 +21,21 @@ const Auth = () => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  // Safely parse JSON or plain-text responses from Spring Boot
+  const parseResponse = async (res) => {
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch {
+      return { message: text, token: text };
+    }
+  };
+
   const handleLogin = async (e) => {
     e.preventDefault();
 
     try {
-      const res = await fetch("http://localhost:8080/api/auth/login", {
+      const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -32,14 +46,15 @@ const Auth = () => {
         }),
       });
 
-      const data = await res.json();
+      const data = await parseResponse(res);
 
       if (res.ok) {
-        login(data.token);
+        login(data.token || "logged-in");
         navigate("/");
       } else {
         alert(data.message || "Login failed");
       }
+    // eslint-disable-next-line no-unused-vars
     } catch (err) {
       alert("Server error");
     }
@@ -49,7 +64,7 @@ const Auth = () => {
     e.preventDefault();
 
     try {
-      const res = await fetch("http://localhost:8080/api/auth/register", {
+      const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -61,14 +76,15 @@ const Auth = () => {
         }),
       });
 
-      const data = await res.json();
+      const data = await parseResponse(res);
 
       if (res.ok) {
-        alert("Registration successful. Please login.");
+        alert(data.message || "Registration successful. Please login.");
         setIsLogin(true);
       } else {
         alert(data.message || "Registration failed");
       }
+    // eslint-disable-next-line no-unused-vars
     } catch (err) {
       alert("Server error");
     }

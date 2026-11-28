@@ -1,8 +1,11 @@
-
 import { createContext, useEffect, useState } from "react";
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const CoinContext = createContext();
+
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  "https://crypto-back-production-5fb2caf0.up.railway.app";
 
 const CoinContextProvider = (props) => {
   const [allCoin, setAllCoin] = useState([]);
@@ -21,7 +24,7 @@ const CoinContextProvider = (props) => {
         setError("");
 
         const res = await fetch(
-          `https://crypto-back-production-d125a585.up.railway.app/api/coins/markets?currency=${currency.name}`
+          `${API_BASE_URL}/api/coins/markets?currency=${currency.name}`
         );
 
         if (!res.ok) {
@@ -37,7 +40,6 @@ const CoinContextProvider = (props) => {
         setAllCoin(data);
 
         console.log("Crypto data loaded:", data.length);
-
       } catch (err) {
         console.error("Error fetching crypto data:", err);
         setError(err.message);
